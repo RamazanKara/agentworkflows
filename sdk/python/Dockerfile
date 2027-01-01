@@ -1,10 +1,10 @@
 # Built from the repository root; Dockerfile.dockerignore beside this file limits the context
 # to the SDK package and its lock.
-FROM registry.k8s.io/kubectl:v1.36.5@sha256:0667e3f3e6ef435d7cd4c16684244703ebd67314c17511c2a9f87ea44f6cdf6b AS kubectl
+FROM registry.k8s.io/kubectl:v1.38.0@sha256:7e9c684fa950b451d3e0a1a70f58ed5896873280819abdf83987bddbac65e9c5 AS kubectl
 
 # Install the locked dependencies into a separate prefix and strip debug symbols from their
 # native extensions. Only that prefix reaches the runtime; binutils stays here.
-FROM python:3.14-alpine@sha256:f6a589d43c42b9e7f7dc67a12d37132491f362859a5d750607710cc56da3bc72 AS deps
+FROM python:3.14-alpine@sha256:9d944bbbe74e157fd2489f44c5217fdf29c5edde90a11f1a99626570ae0ce193 AS deps
 WORKDIR /build
 COPY sdk/python/requirements.lock requirements.lock
 RUN apk add --no-cache binutils \
@@ -12,7 +12,7 @@ RUN apk add --no-cache binutils \
        --prefix=/install --require-hashes -r requirements.lock \
     && find /install -type f -name '*.so*' -exec strip --strip-unneeded {} +
 
-FROM python:3.14-alpine@sha256:f6a589d43c42b9e7f7dc67a12d37132491f362859a5d750607710cc56da3bc72
+FROM python:3.14-alpine@sha256:9d944bbbe74e157fd2489f44c5217fdf29c5edde90a11f1a99626570ae0ce193
 
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
 WORKDIR /app
